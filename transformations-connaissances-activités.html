@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformations des Connaissances - Outil pédagogique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%); font-family: 'Crimson Text', Georgia, serif; padding: 40px 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-family: 'Source Sans Pro', sans-serif; font-size: 32px; font-weight: 700; color: #2c3e50; margin: 0 0 12px 0; }
+        .header p { font-size: 18px; color: #6c757d; margin: 0; font-style: italic; }
+        .card { background: white; border-radius: 12px; padding: 28px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.05); }
+        .card-title { font-family: 'Source Sans Pro', sans-serif; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #5a6c7d; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #e9ecef; display: flex; align-items: center; gap: 10px; }
+        .step-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border-radius: 50%; font-size: 14px; font-weight: 700; }
+        textarea { width: 100%; min-height: 100px; padding: 16px; border: 2px solid #e9ecef; border-radius: 8px; font-family: 'Crimson Text', Georgia, serif; font-size: 16px; resize: vertical; }
+        textarea:focus { outline: none; border-color: #11998e; box-shadow: 0 0 0 3px rgba(17, 153, 142, 0.1); }
+        .format-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+        .format-group label { display: block; font-family: 'Source Sans Pro', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #6c757d; margin-bottom: 8px; }
+        select { width: 100%; padding: 12px 16px; border: 2px solid #e9ecef; border-radius: 8px; font-family: 'Crimson Text', Georgia, serif; font-size: 15px; background: white; cursor: pointer; }
+        select:focus { outline: none; border-color: #11998e; }
+        .format-badge { display: inline-block; padding: 12px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 25px; font-family: 'Source Sans Pro', sans-serif; font-weight: 600; font-size: 14px; margin-top: 10px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; font-family: 'Source Sans Pro', sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s ease; }
+        .btn-primary { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(17, 153, 142, 0.4); }
+        .btn-secondary { background: #e9ecef; color: #495057; }
+        .btn-group { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+        .hidden { display: none !important; }
+        .processus-grid { display: flex; flex-direction: column; gap: 12px; }
+        .processus-item { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s ease; }
+        .processus-item:hover { border-color: #11998e; background: #f0fdf4; }
+        .processus-item.selected { border-color: #11998e; background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%); }
+        .processus-name { font-family: 'Source Sans Pro', sans-serif; font-weight: 600; font-size: 15px; color: #2c3e50; }
+        .processus-desc { margin-top: 8px; font-size: 14px; color: #6c757d; line-height: 1.5; }
+        .bloom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        @media (max-width: 600px) { .bloom-grid { grid-template-columns: repeat(2, 1fr); } }
+        .bloom-item { padding: 16px; border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.2s ease; border: 3px solid transparent; }
+        .bloom-item .bloom-name { font-family: 'Source Sans Pro', sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; }
+        .bloom-item.creer { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .bloom-item.evaluer { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .bloom-item.analyser { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .bloom-item.appliquer { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .bloom-item.comprendre { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; }
+        .bloom-item.souvenir { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #495057; }
+        .bloom-item:hover:not(.disabled) { transform: scale(1.05); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .bloom-item.selected { border-color: #2c3e50; box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.3); transform: scale(1.05); }
+        .bloom-item.disabled { opacity: 0.25; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .verbs-container { margin-top: 20px; padding: 20px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 10px; border-left: 4px solid #11998e; }
+        .verbs-title { font-family: 'Source Sans Pro', sans-serif; font-size: 13px; font-weight: 600; text-transform: uppercase; color: #11998e; margin-bottom: 12px; }
+        .verbs-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .verb-tag { background: white; padding: 6px 12px; border-radius: 15px; font-family: 'Crimson Text', Georgia, serif; font-size: 14px; color: #495057; border: 1px solid #dee2e6; cursor: pointer; transition: all 0.2s ease; }
+        .verb-tag:hover { background: #11998e; color: white; border-color: #11998e; }
+        .bloom-description { font-size: 14px; color: #6c757d; font-style: italic; margin-top: 8px; padding: 10px; background: rgba(255,255,255,0.5); border-radius: 6px; }
+        .activities-section { padding: 24px; background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 20%, #ffecd2 100%); border-radius: 12px; border: 2px solid rgba(252, 182, 159, 0.5); }
+        .activities-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .activities-header h3 { font-family: 'Source Sans Pro', sans-serif; font-size: 16px; font-weight: 700; color: #c44536; margin: 0; }
+        .activities-header .source-link { font-size: 12px; color: #c44536; text-decoration: none; padding: 4px 10px; background: rgba(255,255,255,0.7); border-radius: 12px; }
+        .activities-grid { display: grid; gap: 12px; max-height: 350px; overflow-y: auto; padding-right: 8px; }
+        .activity-card { background: white; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; transition: all 0.2s ease; border: 2px solid transparent; cursor: pointer; }
+        .activity-card:hover { border-color: #c44536; transform: translateX(4px); }
+        .activity-card.selected { border-color: #c44536; background: #fff5f3; }
+        .activity-name { font-family: 'Source Sans Pro', sans-serif; font-weight: 700; font-size: 15px; color: #2c3e50; }
+        .activity-description { font-size: 14px; color: #6c757d; line-height: 1.5; }
+        .activity-link { display: inline-flex; align-items: center; gap: 6px; font-family: 'Source Sans Pro', sans-serif; font-size: 13px; color: #c44536; text-decoration: none; margin-top: 4px; }
+        .activity-link:hover { text-decoration: underline; }
+        .activity-link::after { content: '→'; }
+        .transformations-list { margin-top: 20px; }
+        .transformation-item { background: #f8f9fa; border-radius: 10px; padding: 16px; margin-bottom: 12px; border-left: 4px solid #11998e; position: relative; }
+        .transformation-number { position: absolute; top: -10px; left: -10px; width: 24px; height: 24px; background: #11998e; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+        .transformation-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .transformation-formats { font-family: 'Source Sans Pro', sans-serif; font-size: 13px; color: #6c757d; }
+        .transformation-formats strong { color: #2c3e50; }
+        .transformation-bloom { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-top: 8px; }
+        .transformation-activity { margin-top: 8px; padding: 8px 12px; background: #fff5f3; border-radius: 6px; font-size: 13px; color: #c44536; }
+        .edit-btn { background: none; border: none; cursor: pointer; color: #6c757d; font-size: 14px; padding: 4px 8px; }
+        .edit-btn:hover { color: #11998e; }
+        .recap-card { background: linear-gradient(135deg, #2c3e50 0%, #3d5a73 100%); color: white; padding: 32px; }
+        .recap-card .card-title { color: rgba(255,255,255,0.8); border-bottom-color: rgba(255,255,255,0.2); }
+        .recap-section { margin-bottom: 24px; }
+        .recap-label { font-family: 'Source Sans Pro', sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
+        .recap-value { font-size: 16px; line-height: 1.6; }
+        .recap-transformation { background: rgba(255,255,255,0.1); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+        .recap-transformation h4 { font-family: 'Source Sans Pro', sans-serif; font-size: 14px; margin-bottom: 12px; color: #38ef7d; }
+        .export-buttons { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+        .btn-export { padding: 12px 20px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; border-radius: 8px; font-family: 'Source Sans Pro', sans-serif; font-weight: 600; cursor: pointer; }
+        .btn-export:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.5); }
+        .activities-grid::-webkit-scrollbar { width: 6px; }
+        .activities-grid::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 3px; }
+        .activities-grid::-webkit-scrollbar-thumb { background: #c44536; border-radius: 3px; }
+        .bloom-info { margin-top: 16px; padding: 12px 16px; background: #e8f5e9; border-radius: 8px; font-size: 14px; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Transformations des Connaissances</h1>
+            <p>Outil d'aide à la conception pédagogique</p>
+        </div>
+
+        <div id="app">
+            <!-- Étape 1 -->
+            <div class="card" id="card-step1">
+                <div class="card-title"><span class="step-number">1</span>Description de l'information / du savoir à enseigner</div>
+                <textarea id="descriptionSavoir" placeholder="Décrivez ici le savoir ou l'information que vous souhaitez enseigner..."></textarea>
+            </div>
+
+            <!-- Étape 2 -->
+            <div class="card" id="card-step2">
+                <div class="card-title"><span class="step-number">2</span>Description de la connaissance initiale mise en jeu</div>
+                <textarea id="descriptionInitiale" placeholder="Décrivez la connaissance initiale dont disposent les apprenants..."></textarea>
+            </div>
+
+            <!-- Étape 3 -->
+            <div class="card" id="card-step3">
+                <div class="card-title"><span class="step-number">3</span>Format de la connaissance initiale</div>
+                <div class="format-grid">
+                    <div class="format-group"><label>Type</label><select id="selectType"><option value="Déclarative">Déclarative</option><option value="Procédurale">Procédurale</option></select></div>
+                    <div class="format-group"><label>Portée</label><select id="selectPortee"><option value="Particulière">Particulière</option><option value="Générale">Générale</option></select></div>
+                    <div class="format-group"><label>Visibilité</label><select id="selectVisibilite"><option value="Explicite">Explicite</option><option value="Implicite">Implicite</option></select></div>
+                </div>
+                <div id="formatInitialBadge"></div>
+            </div>
+
+            <!-- Étape 4 -->
+            <div class="card" id="card-step4">
+                <div class="card-title"><span class="step-number">4</span>Format de la connaissance cible</div>
+                <div id="lastFormatInfo" class="hidden" style="margin-bottom: 16px; padding: 12px; background: #e8f5e9; border-radius: 8px; font-size: 14px;"><strong>Format actuel :</strong> <span id="lastFormatCible"></span></div>
+                <select id="selectFormatCible"><option value="">-- Sélectionnez le format cible --</option></select>
+            </div>
+
+            <!-- Étape 5 -->
+            <div class="card hidden" id="card-step5">
+                <div class="card-title"><span class="step-number">5</span>Processus pédagogique</div>
+                <div id="processusContainer" class="processus-grid"></div>
+            </div>
+
+            <!-- Étape 6 -->
+            <div class="card hidden" id="card-step6">
+                <div class="card-title"><span class="step-number">6</span>Traitement d'information souhaité (Taxonomie de Bloom révisée)</div>
+                <div id="bloomInfo" class="bloom-info hidden"></div>
+                <div id="bloomContainer" class="bloom-grid" style="margin-top: 16px;"></div>
+                <div id="bloomDetails" class="hidden">
+                    <div class="bloom-description" id="bloomDescription"></div>
+                    <div class="verbs-container"><div class="verbs-title">Verbes d'action</div><div class="verbs-list" id="verbsList"></div></div>
+                </div>
+            </div>
+
+            <!-- Étape 7 -->
+            <div class="card hidden" id="card-step7">
+                <div class="card-title"><span class="step-number">7</span>Description de la connaissance cible</div>
+                <div id="selectedVerbsReminder" class="verbs-container" style="margin-bottom: 16px;"><div class="verbs-title">Verbes d'action (cliquez pour insérer)</div><div class="verbs-list" id="verbsReminder"></div></div>
+                <textarea id="descriptionCible" placeholder="Décrivez la connaissance cible que les apprenants doivent acquérir..."></textarea>
+            </div>
+
+            <!-- Étape 8 -->
+            <div class="card hidden" id="card-step8">
+                <div class="card-title"><span class="step-number">8</span>Exemples d'activités d'animation</div>
+                <div class="activities-section">
+                    <div class="activities-header">
+                        <h3>🎯 Activités correspondant au niveau « <span id="bloomLevelName"></span> »</h3>
+                        <a href="https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/" target="_blank" class="source-link">Source : Communagir</a>
+                    </div>
+                    <div class="activities-grid" id="activitiesGrid"></div>
+                </div>
+                <div class="btn-group"><button class="btn btn-primary" id="btnValidateTransformation">Valider cette transformation</button></div>
+            </div>
+
+            <!-- Transformations enregistrées -->
+            <div class="card hidden" id="card-transformations">
+                <div class="card-title">Transformations enregistrées</div>
+                <div id="transformationsList" class="transformations-list"></div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="btnContinue">Ajouter une transformation</button>
+                    <button class="btn btn-secondary" id="btnFinish">Terminer et voir le récapitulatif</button>
+                </div>
+            </div>
+
+            <!-- Récapitulatif -->
+            <div class="card recap-card hidden" id="card-recap">
+                <div class="card-title">📋 Récapitulatif du parcours pédagogique</div>
+                <div id="recapContent"></div>
+                <div class="export-buttons">
+                    <button class="btn-export" id="btnExportPDF">📄 Exporter en PDF</button>
+                    <button class="btn-export" id="btnExportText">📝 Exporter en texte</button>
+                    <button class="btn-export" id="btnReset">🔄 Recommencer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Arbre de décision selon le document "Possibles transformations de formats"
+        // Structure: [Format initial][Format cible][Processus] = [niveaux Bloom]
+        const transformationsData = {
+            "Déclarative Particulière Explicite": {
+                "Déclarative Particulière Explicite": {
+                    "Faire extraire": ["comprendre", "analyser"],
+                    "Faire faire un transfert analogique": ["analyser", "evaluer"]
+                },
+                "Déclarative Générale Explicite": {
+                    "Faire généraliser": ["analyser", "creer"]
+                },
+                "Procédurale Particulière Explicite": {
+                    "Faire procéduraliser": ["comprendre", "appliquer"]
+                },
+                "Déclarative Particulière Implicite": {
+                    "Faire mémoriser": ["souvenir"]
+                }
+            },
+            "Déclarative Particulière Implicite": {
+                "Déclarative Particulière Explicite": {
+                    "Révéler": ["analyser", "evaluer", "creer"],
+                    "Faire expliciter": ["souvenir", "comprendre", "analyser"]
+                }
+            },
+            "Déclarative Générale Explicite": {
+                "Déclarative Particulière Explicite": {
+                    "Faire particulariser": ["comprendre", "appliquer"]
+                },
+                "Déclarative Générale Explicite": {
+                    "Faire faire un transfert analogique": ["analyser", "evaluer"]
+                },
+                "Procédurale Générale Explicite": {
+                    "Faire procéduraliser": ["comprendre", "appliquer"]
+                },
+                "Déclarative Générale Implicite": {
+                    "Entraîner à comprendre": ["appliquer"]
+                }
+            },
+            "Déclarative Générale Implicite": {
+                "Déclarative Particulière Explicite": {
+                    "Révéler": ["analyser", "evaluer", "creer"],
+                    "Faire expliciter": ["souvenir", "comprendre", "analyser"]
+                }
+            },
+            "Procédurale Particulière Explicite": {
+                "Procédurale Particulière Explicite": {
+                    "Montrer": ["comprendre", "appliquer", "analyser"],
+                    "Faire faire un transfert analogique": ["analyser", "evaluer"]
+                },
+                "Procédurale Générale Explicite": {
+                    "Faire généraliser": ["analyser", "creer"]
+                },
+                "Déclarative Particulière Explicite": {
+                    "Faire abstraire": ["comprendre", "analyser"]
+                },
+                "Procédurale Générale Implicite": {
+                    "Entraîner à agir": ["appliquer"]
+                }
+            },
+            "Procédurale Particulière Implicite": {
+                "Procédurale Particulière Explicite": {
+                    "Faire expliciter": ["souvenir", "comprendre", "analyser"],
+                    "Révéler": ["analyser", "evaluer", "creer"]
+                }
+            },
+            "Procédurale Générale Explicite": {
+                "Procédurale Particulière Explicite": {
+                    "Faire particulariser": ["comprendre", "appliquer"]
+                },
+                "Procédurale Générale Explicite": {
+                    "Faire faire un transfert analogique": ["analyser", "evaluer"]
+                },
+                "Déclarative Générale Explicite": {
+                    "Faire abstraire": ["comprendre", "analyser"]
+                },
+                "Procédurale Générale Implicite": {
+                    "Entraîner à agir": ["appliquer"]
+                }
+            },
+            "Procédurale Générale Implicite": {
+                "Procédurale Générale Explicite": {
+                    "Faire expliciter": ["souvenir", "comprendre", "analyser"],
+                    "Révéler": ["analyser", "evaluer", "creer"]
+                }
+            }
+        };
+
+        // Descriptions des processus
+        const processusDescriptions = {
+            "Faire extraire": "Faire prélever, faire repérer des informations dans des supports adaptés aux capacités de l'élève avec une compréhension de premier niveau.",
+            "Faire faire un transfert analogique": "Utiliser une situation connue pour résoudre une nouvelle situation par analogie.",
+            "Faire généraliser": "À partir de plusieurs exemples particuliers, faire construire une règle générale, un concept ou une méthode.",
+            "Faire procéduraliser": "Transformer un savoir déclaratif (savoir que) en savoir procédural (savoir comment faire).",
+            "Faire mémoriser": "Favoriser la mémorisation par répétition, association ou organisation de l'information.",
+            "Révéler": "Faire émerger les connaissances implicites par la prise de conscience et la réflexion.",
+            "Faire expliciter": "Faire verbaliser une connaissance ou procédure implicite, la rendre consciente et exprimable.",
+            "Faire particulariser": "À partir d'une règle générale, faire identifier des exemples particuliers, des applications concrètes.",
+            "Entraîner à comprendre": "Par la répétition et la pratique, automatiser la compréhension de concepts.",
+            "Montrer": "Présenter, démontrer, exposer une procédure ou une information nouvelle.",
+            "Faire abstraire": "Faire identifier et formuler les connaissances déclaratives sous-jacentes à une procédure.",
+            "Entraîner à agir": "Par la répétition et la pratique, automatiser une procédure jusqu'à l'implicite."
+        };
+
+        // Taxonomie de Bloom
+        const bloomData = {
+            creer: { nom: "Créer", description: "Produire du nouveau, concevoir, inventer, planifier, construire quelque chose d'original.", verbes: ["concevoir", "planifier", "produire", "inventer", "construire", "élaborer", "imaginer", "composer", "formuler", "proposer", "générer", "assembler", "créer", "développer", "synthétiser"] },
+            evaluer: { nom: "Évaluer", description: "Porter un jugement, critiquer, argumenter, défendre une position selon des critères.", verbes: ["juger", "critiquer", "argumenter", "défendre", "justifier", "évaluer", "estimer", "comparer", "conclure", "recommander", "décider", "sélectionner", "prioriser", "valider"] },
+            analyser: { nom: "Analyser", description: "Décomposer, examiner les parties, identifier les relations, distinguer les éléments.", verbes: ["analyser", "comparer", "différencier", "distinguer", "examiner", "décomposer", "organiser", "relier", "catégoriser", "classer", "identifier", "déconstruire", "questionner", "explorer"] },
+            appliquer: { nom: "Appliquer", description: "Utiliser des connaissances dans une situation nouvelle, mettre en œuvre, résoudre.", verbes: ["appliquer", "utiliser", "résoudre", "démontrer", "employer", "illustrer", "calculer", "exécuter", "mettre en œuvre", "expérimenter", "pratiquer", "adapter", "modifier"] },
+            comprendre: { nom: "Comprendre", description: "Interpréter, expliquer, reformuler, donner des exemples, résumer avec ses propres mots.", verbes: ["expliquer", "décrire", "interpréter", "résumer", "reformuler", "paraphraser", "illustrer", "classifier", "comparer", "discuter", "prédire", "traduire", "représenter"] },
+            souvenir: { nom: "Se souvenir", description: "Mémoriser, reconnaître, rappeler des faits, des termes, des concepts de base.", verbes: ["définir", "identifier", "lister", "nommer", "reconnaître", "rappeler", "répéter", "mémoriser", "énumérer", "citer", "reproduire", "sélectionner", "localiser"] }
+        };
+
+        // Activités Communagir par niveau Bloom
+        const activitesData = {
+            souvenir: [
+                { nom: "Mots-clés", description: "Découvrir où se situent les gens à leur arrivée pour démarrer du bon pied.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/mots-cles/" },
+                { nom: "Sondage éclair", description: "Faire un sondage ici et maintenant pour connaître les éléments avec lesquels on entame une démarche.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/sondage-eclair/" },
+                { nom: "Baromètre", description: "Instrument servant à mesurer l'humeur du groupe et les variations de positionnement.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/barometre/" },
+                { nom: "Questionnaire interactif en ligne", description: "Savoir, tout le monde en même temps, ce que les autres pensent.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/questionnaire-interactif-en-ligne/" },
+                { nom: "Questionnaire mobile", description: "Évaluation par positionnement dans l'espace.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/questionnaire-mobile/" },
+                { nom: "Grille d'écoute active", description: "Pour garder son auditoire bien présent pendant une présentation.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/grille-d-ecoute-active/" },
+                { nom: "Corde à linge", description: "Notre histoire, nos souvenirs des événements marquants.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/corde-a-linge/" }
+            ],
+            comprendre: [
+                { nom: "Cartographie des parties prenantes", description: "Comprendre l'écosystème d'acteurs et orienter vos stratégies de mobilisation.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/cartographie-des-parties-prenantes/" },
+                { nom: "Carte de l'empathie", description: "Développer une meilleure compréhension de ce qui peut influencer l'engagement.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/carte-de-l-empathie/" },
+                { nom: "Effet miroir", description: "Présenter votre compréhension d'une situation pour la faire corriger par le groupe.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/effet-miroir/" },
+                { nom: "Buller!", description: "Revisiter certains mots ou concepts pris pour acquis et capturer leur sens.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/buller/" },
+                { nom: "Valeurs", description: "Comprendre ce qui guide l'action du groupe et ce qui unit ses membres.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/valeurs/" },
+                { nom: "9 pourquoi", description: "Se poser et partager la question 'pourquoi' pour approfondir la compréhension.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/9-pourquoi/" },
+                { nom: "Photolangage", description: "Utiliser des images pour exprimer des idées.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/photolangage/" },
+                { nom: "Pitch d'ascenseur", description: "Décrire un projet en faisant ressortir ses éléments essentiels.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/pitch-d-ascenseur/" },
+                { nom: "Talk-show", description: "Un panel dynamique qui stimule les échanges et la réflexion collective.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/talk-show/" }
+            ],
+            appliquer: [
+                { nom: "Plan de match", description: "Après réflexion et discussion, il est temps de s'engager et de passer à l'action!", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/plan-de-match/" },
+                { nom: "S'engager dans les suites", description: "Dans quoi voulons-nous nous engager concrètement?", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/s-engager-dans-les-suites/" },
+                { nom: "Entente collective", description: "Définir concrètement les conditions qui favorisent le travail collectif.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/entente-collective/" },
+                { nom: "15% pour des changements concrets", description: "Identifier ce qu'on a la liberté et le pouvoir de faire immédiatement.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/15-pour-des-changements-concrets/" },
+                { nom: "Questions d'implantation", description: "Raffiner une idée ou un projet avant de l'implanter.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/questions-d-implantation/" },
+                { nom: "Stocks", description: "Faire des choix en connaissant bien l'inventaire de vos ressources.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/stocks/" }
+            ],
+            analyser: [
+                { nom: "Quoi ? Et alors ? Et maintenant ?", description: "Trois questions puissantes pour prendre du recul.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/quoi-et-alors-et-maintenant/" },
+                { nom: "Analyse FFOM", description: "Découvrir les forces, faiblesses, opportunités et menaces.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/analyse-ffom-forces-faiblesses-opportunites-menaces/" },
+                { nom: "Analyse 360º", description: "Faites le tour des analyses essentielles en un temps succinct.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/analyse-360º/" },
+                { nom: "Analyse multicritère", description: "Trancher ensemble avec plusieurs perspectives.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/analyse-multicritere/" },
+                { nom: "Scan de l'environnement", description: "Lire son environnement et comprendre comment il nous affecte.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/scan-de-l-environnement/" },
+                { nom: "Cartographie des acquis", description: "Planifier à partir de ce qu'on fait déjà.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/cartographie-des-acquis/" },
+                { nom: "6 chapeaux de Bono", description: "Sortir le groupe de son mode de pensée habituel.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/6-chapeaux-de-bono/" },
+                { nom: "L'entrevue appréciative", description: "Explorer les éléments clés du succès.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/l-entrevue-appreciative/" },
+                { nom: "Sabotage", description: "Identifier les éléments à éviter (analyse inversée).", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/sabotage/" },
+                { nom: "Clé dans la porte", description: "Identifier les défis à relever pour la pérennisation.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/cle-dans-la-porte/" }
+            ],
+            evaluer: [
+                { nom: "Go / No go", description: "Évaluer la pertinence et la faisabilité des idées.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/go-no-go/" },
+                { nom: "Vote indicatif", description: "Faire des choix collectifs avec des critères.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/vote-indicatif/" },
+                { nom: "Trouvons ensemble", description: "Prioriser en s'amusant : jeter des idées, discuter et choisir.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/trouvons-ensemble/" },
+                { nom: "Miniprocès", description: "La défense formule les avantages, la couronne les inconvénients.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/miniproces/" },
+                { nom: "3C : Conserver, cesser, créer", description: "Prendre des décisions lors d'une transition.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/3c-conserver-cesser-creer/" },
+                { nom: "Fishbowl", description: "Regarder des personnes discuter intensément et y participer.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/fishbowl/" }
+            ],
+            creer: [
+                { nom: "Rêve ou catastrophe", description: "Imaginez le pire et le meilleur des scénarios.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/rêve-ou-catastrophe/" },
+                { nom: "Scénarios d'incertitudes critiques", description: "Développer des stratégies pour des situations imprévisibles.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/scenarios-d-incertitudes-critiques/" },
+                { nom: "À la Une!", description: "Vous voici à la Une des journaux. Que voyez-vous?", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/a-la-une/" },
+                { nom: "Photoshop", description: "Crayons-feutres, revues, ciseaux, colle et imagination!", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/photoshop/" },
+                { nom: "Prototypes", description: "Créer des modèles, des premiers exemplaires d'essai.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/prototypes/" },
+                { nom: "Étoile du changement", description: "Les pointes de l'étoile éclairent les chemins vers le changement.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/etoile-du-changement/" },
+                { nom: "Chaîne d'idées", description: "Quand on rend impossible le jugement, on a des tonnes d'idées!", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/chaîne-d-idees/" },
+                { nom: "1-2-4-all", description: "Engagez tout le monde pour générer des idées!", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/1-2-4-all/" },
+                { nom: "Café du monde", description: "Une ambiance informelle pour faire émerger les idées.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/cafe-du-monde/" },
+                { nom: "Café des possibilités", description: "Explorer en profondeur les pistes possibles.", url: "https://communagir.org/contenus-et-outils/communagir-pour-emporter/les-outils-d-animation/cafe-des-possibilites/" }
+            ]
+        };
+
+        // État
+        const state = { 
+            type: 'Déclarative', 
+            scope: 'Particulière', 
+            visibility: 'Explicite', 
+            transformations: [], 
+            currentFormatCible: '', 
+            currentProcessus: null, 
+            currentBloomLevels: [],  // Niveaux Bloom disponibles pour le processus sélectionné
+            selectedBloom: null, 
+            selectedActivity: null, 
+            editingIndex: null 
+        };
+
+        // DOM
+        const el = {
+            descriptionSavoir: document.getElementById('descriptionSavoir'),
+            descriptionInitiale: document.getElementById('descriptionInitiale'),
+            selectType: document.getElementById('selectType'),
+            selectPortee: document.getElementById('selectPortee'),
+            selectVisibilite: document.getElementById('selectVisibilite'),
+            formatInitialBadge: document.getElementById('formatInitialBadge'),
+            selectFormatCible: document.getElementById('selectFormatCible'),
+            processusContainer: document.getElementById('processusContainer'),
+            bloomInfo: document.getElementById('bloomInfo'),
+            bloomContainer: document.getElementById('bloomContainer'),
+            bloomDetails: document.getElementById('bloomDetails'),
+            bloomDescription: document.getElementById('bloomDescription'),
+            verbsList: document.getElementById('verbsList'),
+            verbsReminder: document.getElementById('verbsReminder'),
+            descriptionCible: document.getElementById('descriptionCible'),
+            bloomLevelName: document.getElementById('bloomLevelName'),
+            activitiesGrid: document.getElementById('activitiesGrid'),
+            transformationsList: document.getElementById('transformationsList'),
+            lastFormatInfo: document.getElementById('lastFormatInfo'),
+            lastFormatCible: document.getElementById('lastFormatCible'),
+            recapContent: document.getElementById('recapContent'),
+            cardStep5: document.getElementById('card-step5'),
+            cardStep6: document.getElementById('card-step6'),
+            cardStep7: document.getElementById('card-step7'),
+            cardStep8: document.getElementById('card-step8'),
+            cardTransformations: document.getElementById('card-transformations'),
+            cardRecap: document.getElementById('card-recap')
+        };
+
+        function getFormatKey(t, s, v) { return `${t} ${s} ${v}`; }
+        function getFormatDisplay(t, s, v) { return `Connaissance ${t.toLowerCase()} ${s.toLowerCase()} ${v.toLowerCase()}`; }
+
+        function updateFormatInitial() {
+            el.formatInitialBadge.innerHTML = `<span class="format-badge">${getFormatDisplay(state.type, state.scope, state.visibility)}</span>`;
+            updateFormatCibleOptions();
+        }
+
+        function getCurrentFormatKey() {
+            if (state.transformations.length > 0) {
+                return state.transformations[state.transformations.length - 1].formatCible;
+            }
+            return getFormatKey(state.type, state.scope, state.visibility);
+        }
+
+        function updateFormatCibleOptions() {
+            const formatKey = getCurrentFormatKey();
+            const availableTargets = transformationsData[formatKey] || {};
+            el.selectFormatCible.innerHTML = '<option value="">-- Sélectionnez le format cible --</option>';
+            Object.keys(availableTargets).forEach(target => {
+                const o = document.createElement('option');
+                o.value = target;
+                o.textContent = `Connaissance ${target.toLowerCase()}`;
+                el.selectFormatCible.appendChild(o);
+            });
+            if (state.transformations.length > 0) {
+                el.lastFormatInfo.classList.remove('hidden');
+                el.lastFormatCible.textContent = `Connaissance ${formatKey.toLowerCase()}`;
+            } else {
+                el.lastFormatInfo.classList.add('hidden');
+            }
+        }
+
+        function updateProcessusOptions() {
+            const formatKey = getCurrentFormatKey();
+            const targetData = transformationsData[formatKey]?.[state.currentFormatCible];
+            if (!targetData) { 
+                el.cardStep5.classList.add('hidden'); 
+                return; 
+            }
+            
+            // Reset
+            state.currentProcessus = null;
+            state.currentBloomLevels = [];
+            state.selectedBloom = null;
+            state.selectedActivity = null;
+            
+            el.processusContainer.innerHTML = '';
+            
+            // Créer les items de processus
+            Object.keys(targetData).forEach(processusName => {
+                const bloomLevels = targetData[processusName];
+                const item = document.createElement('div');
+                item.className = 'processus-item';
+                item.dataset.processus = processusName;
+                item.dataset.bloom = JSON.stringify(bloomLevels);
+                item.innerHTML = `
+                    <div class="processus-name">${processusName}</div>
+                    <div class="processus-desc">${processusDescriptions[processusName] || ''}</div>
+                `;
+                item.addEventListener('click', function() {
+                    const proc = this.dataset.processus;
+                    const levels = JSON.parse(this.dataset.bloom);
+                    selectProcessus(proc, levels);
+                });
+                el.processusContainer.appendChild(item);
+            });
+            
+            el.cardStep5.classList.remove('hidden');
+            el.cardStep6.classList.add('hidden');
+            el.cardStep7.classList.add('hidden');
+            el.cardStep8.classList.add('hidden');
+        }
+
+        function selectProcessus(processusName, bloomLevels) {
+            state.currentProcessus = processusName;
+            state.currentBloomLevels = bloomLevels;
+            state.selectedBloom = null;
+            state.selectedActivity = null;
+            
+            // Mettre à jour la sélection visuelle
+            document.querySelectorAll('.processus-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.processus === processusName);
+            });
+            
+            // Afficher les niveaux Bloom filtrés
+            showBloomOptions();
+        }
+
+        function showBloomOptions() {
+            const availableLevels = state.currentBloomLevels;
+            const levelNames = availableLevels.map(l => bloomData[l]?.nom).join(', ');
+            
+            // Message d'info
+            el.bloomInfo.innerHTML = `<strong>Processus « ${state.currentProcessus} »</strong> → Niveaux disponibles : ${levelNames}`;
+            el.bloomInfo.classList.remove('hidden');
+            
+            // Afficher la grille Bloom
+            el.bloomContainer.innerHTML = '';
+            ['creer', 'evaluer', 'analyser', 'appliquer', 'comprendre', 'souvenir'].forEach(level => {
+                const data = bloomData[level];
+                const isAvailable = availableLevels.includes(level);
+                const item = document.createElement('div');
+                item.className = `bloom-item ${level}${isAvailable ? '' : ' disabled'}`;
+                item.innerHTML = `<span class="bloom-name">${data.nom}</span>`;
+                if (isAvailable) {
+                    item.addEventListener('click', () => selectBloom(level));
+                }
+                el.bloomContainer.appendChild(item);
+            });
+            
+            el.cardStep6.classList.remove('hidden');
+            el.bloomDetails.classList.add('hidden');
+            el.cardStep7.classList.add('hidden');
+            el.cardStep8.classList.add('hidden');
+        }
+
+        function selectBloom(level) {
+            state.selectedBloom = level;
+            state.selectedActivity = null;
+            
+            // Mettre à jour la sélection visuelle
+            document.querySelectorAll('.bloom-item').forEach(item => {
+                item.classList.remove('selected');
+                if (item.classList.contains(level) && !item.classList.contains('disabled')) {
+                    item.classList.add('selected');
+                }
+            });
+            
+            const data = bloomData[level];
+            el.bloomDescription.textContent = data.description;
+            
+            // Verbes
+            el.verbsList.innerHTML = '';
+            el.verbsReminder.innerHTML = '';
+            data.verbes.forEach(v => {
+                const tag1 = document.createElement('span');
+                tag1.className = 'verb-tag';
+                tag1.textContent = v;
+                tag1.addEventListener('click', () => insertVerb(v));
+                el.verbsList.appendChild(tag1);
+                
+                const tag2 = document.createElement('span');
+                tag2.className = 'verb-tag';
+                tag2.textContent = v;
+                tag2.addEventListener('click', () => insertVerb(v));
+                el.verbsReminder.appendChild(tag2);
+            });
+            
+            el.bloomDetails.classList.remove('hidden');
+            el.cardStep7.classList.remove('hidden');
+            
+            // Afficher les activités
+            el.bloomLevelName.textContent = data.nom;
+            updateActivities(level);
+            el.cardStep8.classList.remove('hidden');
+        }
+
+        function insertVerb(v) {
+            const ta = el.descriptionCible;
+            const s = ta.selectionStart;
+            ta.value = ta.value.substring(0, s) + v + ta.value.substring(ta.selectionEnd);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = s + v.length;
+        }
+
+        function updateActivities(level) {
+            const activities = activitesData[level] || [];
+            el.activitiesGrid.innerHTML = '';
+            if (activities.length === 0) {
+                el.activitiesGrid.innerHTML = '<div style="text-align:center;padding:20px;color:#6c757d;font-style:italic;">Aucune activité disponible pour ce niveau.</div>';
+                return;
+            }
+            activities.forEach((a, i) => {
+                const card = document.createElement('div');
+                card.className = 'activity-card';
+                card.innerHTML = `<span class="activity-name">${a.nom}</span><span class="activity-description">${a.description}</span><a href="${a.url}" target="_blank" class="activity-link">Voir sur Communagir</a>`;
+                card.addEventListener('click', e => { if (e.target.tagName !== 'A') selectActivity(i, level); });
+                el.activitiesGrid.appendChild(card);
+            });
+        }
+
+        function selectActivity(i, level) {
+            state.selectedActivity = { index: i, level };
+            document.querySelectorAll('.activity-card').forEach((c, j) => c.classList.toggle('selected', j === i));
+        }
+
+        function updateTransformationsList() {
+            el.transformationsList.innerHTML = '';
+            state.transformations.forEach((trans, i) => {
+                const item = document.createElement('div');
+                item.className = 'transformation-item';
+                let bloomStyle = '';
+                if (trans.bloom === 'creer') bloomStyle = 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;';
+                else if (trans.bloom === 'evaluer') bloomStyle = 'background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;';
+                else if (trans.bloom === 'analyser') bloomStyle = 'background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;';
+                else if (trans.bloom === 'appliquer') bloomStyle = 'background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white;';
+                else if (trans.bloom === 'comprendre') bloomStyle = 'background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;';
+                else if (trans.bloom === 'souvenir') bloomStyle = 'background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #495057;';
+                item.innerHTML = `<span class="transformation-number">${i + 1}</span><div class="transformation-header"><div class="transformation-formats"><strong>${trans.formatInitial}</strong> → <strong>Connaissance ${trans.formatCible.toLowerCase()}</strong></div><button class="edit-btn">✏️ Modifier</button></div><div style="font-size:14px;color:#495057;margin-top:8px;"><strong>Processus :</strong> ${trans.processus}</div>${trans.bloom ? `<span class="transformation-bloom" style="${bloomStyle}">${bloomData[trans.bloom]?.nom}</span>` : ''}${trans.activity ? `<div class="transformation-activity">📌 Activité : ${trans.activity.nom}</div>` : ''}<div style="margin-top:8px;font-size:14px;color:#6c757d;"><strong>Description cible :</strong> ${trans.descriptionCible || 'Non renseignée'}</div>`;
+                item.querySelector('.edit-btn').addEventListener('click', () => editTransformation(i));
+                el.transformationsList.appendChild(item);
+            });
+            if (state.transformations.length > 0) el.cardTransformations.classList.remove('hidden');
+        }
+
+        function editTransformation(i) {
+            state.editingIndex = i;
+            const trans = state.transformations[i];
+            state.currentFormatCible = trans.formatCible;
+            el.selectFormatCible.value = trans.formatCible;
+            updateProcessusOptions();
+            
+            // Resélectionner le processus avec ses niveaux Bloom
+            const formatKey = i === 0 ? getFormatKey(state.type, state.scope, state.visibility) : state.transformations[i-1].formatCible;
+            const targetData = transformationsData[formatKey]?.[trans.formatCible];
+            if (targetData && targetData[trans.processus]) {
+                selectProcessus(trans.processus, targetData[trans.processus]);
+            }
+            
+            if (trans.bloom) selectBloom(trans.bloom);
+            el.descriptionCible.value = trans.descriptionCible || '';
+            el.cardRecap.classList.add('hidden');
+            el.cardTransformations.classList.add('hidden');
+        }
+
+        function validateTransformation() {
+            if (!state.currentFormatCible || !state.currentProcessus) { 
+                alert('Veuillez sélectionner un format cible et un processus.'); 
+                return; 
+            }
+            if (!state.selectedBloom) { 
+                alert('Veuillez sélectionner un niveau de traitement d\'information (Bloom).'); 
+                return; 
+            }
+            
+            const activity = state.selectedActivity ? activitesData[state.selectedActivity.level][state.selectedActivity.index] : null;
+            const newTrans = {
+                formatInitial: state.transformations.length === 0 ? getFormatDisplay(state.type, state.scope, state.visibility) : `Connaissance ${state.transformations[state.transformations.length - 1].formatCible.toLowerCase()}`,
+                formatCible: state.currentFormatCible,
+                descriptionCible: el.descriptionCible.value,
+                processus: state.currentProcessus,
+                bloom: state.selectedBloom,
+                activity
+            };
+            
+            if (state.editingIndex !== null) { 
+                state.transformations[state.editingIndex] = newTrans; 
+                state.editingIndex = null; 
+            } else { 
+                state.transformations.push(newTrans); 
+            }
+            
+            updateTransformationsList();
+            resetCurrentTransformation();
+            updateFormatCibleOptions();
+        }
+
+        function resetCurrentTransformation() {
+            state.currentFormatCible = '';
+            state.currentProcessus = null;
+            state.currentBloomLevels = [];
+            state.selectedBloom = null;
+            state.selectedActivity = null;
+            el.selectFormatCible.value = '';
+            el.descriptionCible.value = '';
+            el.bloomInfo.classList.add('hidden');
+            el.cardStep5.classList.add('hidden');
+            el.cardStep6.classList.add('hidden');
+            el.cardStep7.classList.add('hidden');
+            el.cardStep8.classList.add('hidden');
+        }
+
+        function showRecap() {
+            let html = `<div class="recap-section"><div class="recap-label">Savoir à enseigner</div><div class="recap-value">${el.descriptionSavoir.value || 'Non renseigné'}</div></div><div class="recap-section"><div class="recap-label">Connaissance initiale</div><div class="recap-value">${el.descriptionInitiale.value || 'Non renseignée'}</div></div><div class="recap-section"><div class="recap-label">Format initial</div><div class="recap-value">${getFormatDisplay(state.type, state.scope, state.visibility)}</div></div>`;
+            state.transformations.forEach((t, i) => {
+                html += `<div class="recap-transformation"><h4>Transformation ${i + 1}</h4><p><strong>De :</strong> ${t.formatInitial}</p><p><strong>Vers :</strong> Connaissance ${t.formatCible.toLowerCase()}</p><p><strong>Processus :</strong> ${t.processus}</p>${t.bloom ? `<p><strong>Niveau Bloom :</strong> ${bloomData[t.bloom]?.nom}</p>` : ''}<p><strong>Description cible :</strong> ${t.descriptionCible || 'Non renseignée'}</p>${t.activity ? `<p><strong>Activité suggérée :</strong> ${t.activity.nom}<br><a href="${t.activity.url}" target="_blank" style="color:#38ef7d;">Voir sur Communagir →</a></p>` : ''}</div>`;
+            });
+            el.recapContent.innerHTML = html;
+            el.cardRecap.classList.remove('hidden');
+            el.cardTransformations.classList.add('hidden');
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let y = 20;
+            const lh = 7, m = 20, mw = doc.internal.pageSize.getWidth() - 2 * m;
+            doc.setFontSize(18);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Parcours de transformation des connaissances', m, y);
+            y += 15;
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Savoir à enseigner :', m, y);
+            y += lh;
+            doc.setFont('helvetica', 'normal');
+            const sl = doc.splitTextToSize(el.descriptionSavoir.value || 'Non renseigné', mw);
+            doc.text(sl, m, y);
+            y += sl.length * lh + 5;
+            doc.setFont('helvetica', 'bold');
+            doc.text('Connaissance initiale :', m, y);
+            y += lh;
+            doc.setFont('helvetica', 'normal');
+            const il = doc.splitTextToSize(el.descriptionInitiale.value || 'Non renseignée', mw);
+            doc.text(il, m, y);
+            y += il.length * lh + 5;
+            doc.setFont('helvetica', 'bold');
+            doc.text('Format initial :', m, y);
+            y += lh;
+            doc.setFont('helvetica', 'normal');
+            doc.text(getFormatDisplay(state.type, state.scope, state.visibility), m, y);
+            y += lh + 10;
+            state.transformations.forEach((t, i) => {
+                if (y > 220) { doc.addPage(); y = 20; }
+                doc.setFillColor(240, 240, 240);
+                doc.rect(m - 5, y - 5, mw + 10, t.activity ? 80 : 65, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.text(`Transformation ${i + 1}`, m, y);
+                y += lh + 3;
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'normal');
+                doc.text(`De : ${t.formatInitial}`, m, y);
+                y += lh;
+                doc.text(`Vers : Connaissance ${t.formatCible.toLowerCase()}`, m, y);
+                y += lh;
+                doc.text(`Processus : ${t.processus}`, m, y);
+                y += lh;
+                if (t.bloom) { doc.text(`Niveau Bloom : ${bloomData[t.bloom]?.nom}`, m, y); y += lh; }
+                const dl = doc.splitTextToSize(`Description cible : ${t.descriptionCible || 'Non renseignée'}`, mw);
+                doc.text(dl, m, y);
+                y += dl.length * lh;
+                if (t.activity) { doc.text(`Activité suggérée : ${t.activity.nom}`, m, y); y += lh; }
+                y += 15;
+            });
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'italic');
+            doc.text('Source des activités : Communagir - communagir.org', m, doc.internal.pageSize.getHeight() - 15);
+            doc.save('parcours-pedagogique.pdf');
+        }
+
+        function exportText() {
+            let t = '═══════════════════════════════════════════════════════════════\n           PARCOURS DE TRANSFORMATION DES CONNAISSANCES\n═══════════════════════════════════════════════════════════════\n\n';
+            t += '┌─────────────────────────────────────────────────────────────┐\n│ SAVOIR À ENSEIGNER                                          │\n└─────────────────────────────────────────────────────────────┘\n' + (el.descriptionSavoir.value || 'Non renseigné') + '\n\n';
+            t += '┌─────────────────────────────────────────────────────────────┐\n│ CONNAISSANCE INITIALE                                       │\n└─────────────────────────────────────────────────────────────┘\n' + (el.descriptionInitiale.value || 'Non renseignée') + '\n\n';
+            t += '┌─────────────────────────────────────────────────────────────┐\n│ FORMAT INITIAL                                              │\n└─────────────────────────────────────────────────────────────┘\n' + getFormatDisplay(state.type, state.scope, state.visibility) + '\n\n';
+            t += '═══════════════════════════════════════════════════════════════\n                      TRANSFORMATIONS\n═══════════════════════════════════════════════════════════════\n\n';
+            state.transformations.forEach((tr, i) => {
+                t += `┌─── TRANSFORMATION ${i + 1} ───────────────────────────────────────┐\n│ De : ${tr.formatInitial}\n│ Vers : Connaissance ${tr.formatCible.toLowerCase()}\n│ Processus : ${tr.processus}\n`;
+                if (tr.bloom) t += `│ Niveau Bloom : ${bloomData[tr.bloom]?.nom}\n`;
+                t += `│ Description cible : ${tr.descriptionCible || 'Non renseignée'}\n`;
+                if (tr.activity) t += `│ Activité suggérée : ${tr.activity.nom}\n│ Lien : ${tr.activity.url}\n`;
+                t += '└─────────────────────────────────────────────────────────────┘\n\n';
+            });
+            t += '\n═══════════════════════════════════════════════════════════════\n              Source des activités : Communagir\n  https://communagir.org/contenus-et-outils/communagir-pour-emporter/\n═══════════════════════════════════════════════════════════════\n';
+            const blob = new Blob([t], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'parcours-pedagogique.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetApp() {
+            state.type = 'Déclarative';
+            state.scope = 'Particulière';
+            state.visibility = 'Explicite';
+            state.transformations = [];
+            state.currentFormatCible = '';
+            state.currentProcessus = null;
+            state.currentBloomLevels = [];
+            state.selectedBloom = null;
+            state.selectedActivity = null;
+            state.editingIndex = null;
+            el.descriptionSavoir.value = '';
+            el.descriptionInitiale.value = '';
+            el.selectType.value = 'Déclarative';
+            el.selectPortee.value = 'Particulière';
+            el.selectVisibilite.value = 'Explicite';
+            el.selectFormatCible.value = '';
+            el.descriptionCible.value = '';
+            el.bloomInfo.classList.add('hidden');
+            el.cardStep5.classList.add('hidden');
+            el.cardStep6.classList.add('hidden');
+            el.cardStep7.classList.add('hidden');
+            el.cardStep8.classList.add('hidden');
+            el.cardTransformations.classList.add('hidden');
+            el.cardRecap.classList.add('hidden');
+            el.lastFormatInfo.classList.add('hidden');
+            updateFormatInitial();
+        }
+
+        // Événements
+        el.selectType.addEventListener('change', e => { state.type = e.target.value; updateFormatInitial(); });
+        el.selectPortee.addEventListener('change', e => { state.scope = e.target.value; updateFormatInitial(); });
+        el.selectVisibilite.addEventListener('change', e => { state.visibility = e.target.value; updateFormatInitial(); });
+        el.selectFormatCible.addEventListener('change', e => {
+            state.currentFormatCible = e.target.value;
+            if (state.currentFormatCible) updateProcessusOptions();
+            else { 
+                el.bloomInfo.classList.add('hidden');
+                el.cardStep5.classList.add('hidden'); 
+                el.cardStep6.classList.add('hidden'); 
+                el.cardStep7.classList.add('hidden'); 
+                el.cardStep8.classList.add('hidden'); 
+            }
+        });
+        document.getElementById('btnValidateTransformation').addEventListener('click', validateTransformation);
+        document.getElementById('btnContinue').addEventListener('click', () => { 
+            resetCurrentTransformation(); 
+            updateFormatCibleOptions(); 
+            el.cardTransformations.classList.add('hidden');
+            document.getElementById('card-step4').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        document.getElementById('btnFinish').addEventListener('click', showRecap);
+        document.getElementById('btnExportPDF').addEventListener('click', exportPDF);
+        document.getElementById('btnExportText').addEventListener('click', exportText);
+        document.getElementById('btnReset').addEventListener('click', resetApp);
+
+        // Init
+        updateFormatInitial();
+    </script>
+</body>
+</html>
